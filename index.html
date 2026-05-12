@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DitzzPoint</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600&display=swap');
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0a0e27;
+    background-image: linear-gradient(180deg, rgba(0, 217, 255, 0.1) 0%, transparent 50%);
+    min-height: 100vh;
+    font-family: 'Rajdhani', sans-serif;
+    color: #fff;
+  }
+ .container { max-width: 1200px; margin: 50px auto; padding: 20px; }
+ .header { text-align: center; margin-bottom: 50px; }
+ .header h1 { font-family: 'Orbitron', sans-serif; font-size: 48px; color: #00d9ff; text-shadow: 0 0 30px #00d9ff; }
+ .post { background: rgba(10, 14, 39, 0.6); border: 1px solid rgba(0, 217, 255, 0.2); border-radius: 12px; padding: 25px; margin-bottom: 20px; position: relative; }
+ .post-menu { position: absolute; top: 15px; right: 15px; }
+ .menu-btn { width: 30px; height: 30px; background: rgba(0, 217, 255, 0.1); border: 1px solid rgba(0, 217, 255, 0.3); border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 3px; }
+ .menu-btn span { width: 3px; height: 3px; background: #00d9ff; border-radius: 50%; }
+ .menu-dropdown { display: none; position: absolute; right: 0; top: 35px; background: rgba(10, 14, 39, 0.95); border: 1px solid rgba(0, 217, 255, 0.3); border-radius: 8px; min-width: 120px; }
+ .menu-dropdown.active { display: block; }
+ .menu-dropdown button { width: 100%; padding: 10px 15px; background: none; border: none; color: #fff; text-align: left; cursor: pointer; }
+ .redirect-box { text-align: center; padding: 40px; cursor: pointer; border: 1px dashed rgba(0, 217, 255, 0.3); border-radius: 8px; }
+ .redirect-box h3 { color: #00d9ff; margin-bottom: 10px; }
+ .post-content img,.post-content iframe { max-width: 100%; border-radius: 8px; margin-top: 10px; }
+ .file-box { border: 1px solid rgba(0, 217, 255, 0.3); border-radius: 8px; padding: 20px; background: rgba(0, 217, 255, 0.05); }
+ .file-box a { display: inline-block; padding: 10px 20px; background: linear-gradient(90deg, #007bff, #00d9ff); color: #fff; text-decoration: none; border-radius: 6px; margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>DITZZPOINT</h1>
+    <p>Modern Neon Blue Platform</p>
+  </div>
+  <div id="publicPosts"></div>
+</div>
+
+<script>
+  let posts = JSON.parse(localStorage.getItem('ditzz_posts') || '[]');
+  let activeMenu = null;
+  displayPosts();
+
+  function displayPosts() {
+    const container = document.getElementById('publicPosts');
+    if (posts.length === 0) {
+      container.innerHTML = '<div class="post"><div class="post-content" style="text-align:center;opacity:0.5;">Belum ada postingan</div></div>';
+      return;
+    }
+
+    container.innerHTML = posts.map(post => {
+      let contentHtml = '';
+      if (post.type === 'link') {
+        contentHtml = `<div class="redirect-box" onclick="window.location.href='${post.content}'">
+          <h3>${post.title}</h3><p>Klik untuk membuka link</p>
+        </div>`;
+      } else if (post.type === 'media') {
+        if (post.content.includes('youtube.com')) {
+          const videoId = post.content.split('v=')[1] || post.content.split('/').pop();
+          contentHtml = `<h3 style="color:#00d9ff">${post.title}</h3><iframe src="https://www.youtube.com/embed/${videoId}" frameborder="0" allowfullscreen></iframe>`;
+        } else {
+          contentHtml = `<h3 style="color:#00d9ff">${post.title}</h3><img src="${post.content}">`;
+        }
+      } else if (post.type === 'file') {
+        contentHtml = `<div class="file-box"><h4>${post.title}</h4>
+          <div>File: ${post.filename} | Size: ${post.size}</div>
+          <a href="${post.content}" download="${post.filename}">Download File</a>
+        </div>`;
+      } else {
+        contentHtml = `<h3 style="color:#00d9ff">${post.title}</h3><div>${post.content}</div>`;
+      }
+
+      return `
+        <div class="post">
+          <div class="post-menu">
+            <button class="menu-btn" onclick="toggleMenu(${post.id})"><span></span><span></span><span></span></button>
+            <div class="menu-dropdown" id="menu-${post.id}">
+              <button onclick="copyLink(window.location.href)">Copy Link</button>
+            </div>
+          </div>
+          <div class="post-content">${contentHtml}</div>
+          <small style="opacity:0.5;display:block;margin-top:15px;">${post.date}</small>
+        </div>`;
+    }).join('');
+
+    document.onclick = function(e) {
+      if (!e.target.closest('.post-menu') && activeMenu) {
+        document.getElementById('menu-' + activeMenu).classList.remove('active');
+        activeMenu = null;
+      }
+    }
+  }
+
+  function toggleMenu(id) {
+    if (activeMenu === id) {
+      document.getElementById('menu-' + id).classList.remove('active');
+      activeMenu = null;
+    } else {
+      if (activeMenu) document.getElementById('menu-' + activeMenu).classList.remove('active');
+      document.getElementById('menu-' + id).classList.add('active');
+      activeMenu = id;
+    }
+  }
+
+  function copyLink(url) {
+    navigator.clipboard.writeText(url);
+    alert('Link disalin!');
+  }
+</script>
+
+</body>
+  </html>
